@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+.idea/
+processing/project_node/data/*.ttf

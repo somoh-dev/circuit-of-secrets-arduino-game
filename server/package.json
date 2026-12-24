@@ -1,0 +1,13 @@
+{
+  "name": "processingserver",
+  "version": "1.0.0",
+  "description": "WebSocket relay between two game nodes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
