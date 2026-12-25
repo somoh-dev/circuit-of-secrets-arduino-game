@@ -121,17 +121,17 @@ void loop() {
     delay(1000); // Short pause to show success
     encoderValue = 0;
 
+    currentLevel++;
     if (currentLevel < maxLevel) {
-      currentLevel++;
       setLevelTargets(currentLevel);
       Serial.print("{\"message\":\"Advancing to Level\", \"level\":");
       Serial.print(currentLevel);
       Serial.println("}");
       printLevelTargets();
-    } else if (currentLevel == maxLevel) { // After level 5, move to level 6 (game end)
-      currentLevel = 6;
+    } else { // After level 5, move to level 6 (game end)
       level6Start = millis(); // Record start time for level 6
-      Serial.println("{\"message\":\"Advancing to Level 6 (Game End), waiting 5 seconds...\"}");
+      // The Processing sketch shows the win screen when it receives "level":6
+      Serial.println("{\"message\":\"Advancing to Level 6 (Game End), waiting 5 seconds...\", \"level\":6}");
     }
   }
   
