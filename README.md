@@ -40,6 +40,16 @@ There are five levels. The target range for the light sensor and knob is randomi
 
 The electronics sit in handmade cardboard boxes: one main box and three smaller ones for the controls and the arrow.
 
+| Main box | Inside the main box |
+|:---:|:---:|
+| ![Front of the main box with the title Circuit of Secrets and hand-drawn symbols](docs/hardware/front.jpg) | ![Arduino Uno and breadboard with wiring inside the main box](docs/hardware/inside.jpg) |
+| The light sensor sits in the middle of the yellow flower. | Arduino Uno and breadboard. |
+
+| Magnet | Knob | Arrow |
+|:---:|:---:|:---:|
+| ![Small red and blue box with a round magnet on top](docs/hardware/magnet.jpg) | ![Box decorated like a safe with a black knob](docs/hardware/knob.jpg) | ![Box with a yellow cardboard arrow driven by a servo](docs/hardware/servo.jpg) |
+| Moving the magnet changes the Hall sensor's reading. | The rotary encoder, styled as a safe. | The servo turns the arrow to show how close the player is. |
+
 ## Repository structure
 
 ```
@@ -47,7 +57,7 @@ arduino/project_node/       Arduino sketch: sensors, filters, servo, level logic
 processing/project_node/    Processing sketch: graphics, serial and WebSocket client
   data/                     Images and animation used by the sketch
 server/                     Node.js WebSocket relay for multiplayer
-docs/screenshots/           Images for this README
+docs/                       Images for this README
 ```
 
 ## Running it
