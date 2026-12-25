@@ -4,6 +4,14 @@ An interactive puzzle game played with physical sensors instead of a keyboard. T
 
 Built with Arduino, Processing and Node.js as a school project in sensor programming.
 
+## Screenshots
+
+| Main menu | Single player | Multiplayer |
+|:---:|:---:|:---:|
+| ![Main menu with a stone altar and the choices Single Player and Multiplayer](docs/screenshots/menu.jpg) | ![Level cube and gauges for the magnet, knob and light sensors](docs/screenshots/singleplayer.png) | ![Both players' levels and sensor gauges side by side](docs/screenshots/multiplayer.jpg) |
+
+The cube shows the current level, and each gauge fills up as its sensor gets closer to the hidden target. The screenshots were taken from the Processing sketch with simulated sensor data.
+
 ## How it works
 
 ```mermaid
@@ -39,6 +47,7 @@ arduino/project_node/       Arduino sketch: sensors, filters, servo, level logic
 processing/project_node/    Processing sketch: graphics, serial and WebSocket client
   data/                     Images and animation used by the sketch
 server/                     Node.js WebSocket relay for multiplayer
+docs/screenshots/           Images for this README
 ```
 
 ## Running it
