@@ -72,12 +72,11 @@ int filmStartTime = 0;   // Timestamp when the GIF animation started
 
 // ----------------------------------------------------------------------
 // Cube Rotation Variables
-// These control the smooth rotation of the cube indicator.
+// Each cube indicator has its own smooth rotation, since the two players
+// can be on different levels in multiplayer.
 // ----------------------------------------------------------------------
-float currentYAngle = 0;
-float targetYAngle = 0;
-float currentXAngle = 0;
-float targetXAngle = 0;
+CubeRotation localCube  = new CubeRotation();
+CubeRotation remoteCube = new CubeRotation();
 
 void setup() {
   // Set up the window size, 3D rendering mode, and default text settings.
@@ -377,30 +376,11 @@ void runSinglePlayer() {
   // Get the current level from sensor data.
   int level = localData.getInt("level", 0);
 
-  // Set target cube rotation angles based on the level (1 to 5).
-  if (level == 1) {            // Front face ("I")
-    targetYAngle = 0;
-    targetXAngle = 0;
-  } else if (level == 2) {     // Right face ("II")
-    targetYAngle = -HALF_PI;
-    targetXAngle = 0;
-  } else if (level == 3) {     // Back face ("III")
-    targetYAngle = PI;
-    targetXAngle = 0;
-  } else if (level == 4) {     // Left face ("IV")
-    targetYAngle = HALF_PI;
-    targetXAngle = 0;
-  } else if (level == 5) {     // Top face ("V")
-    targetYAngle = 0;
-    targetXAngle = -HALF_PI;
-  }
-
-  // Smoothly update the cube's current rotation towards the target angles.
-  currentYAngle = lerp(currentYAngle, targetYAngle, 0.1);
-  currentXAngle = lerp(currentXAngle, targetXAngle, 0.1);
+  // Turn the cube towards the face of the current level.
+  localCube.turnTo(level);
 
   // Draw the cube indicator at a fixed position (e.g., 100,100).
-  drawCubeIndicatorAt(100, 100, level);
+  drawCubeIndicatorAt(100, 100, level, localCube);
 
   // Display the game background image.
   image(gameBgImg, 0, 0, width, height);
@@ -485,7 +465,9 @@ void runMultiplayer() {
   pushMatrix();
   translate(localCubeX, localCubeY);
   scale(0.5);  // Draw at half size
-  drawCubeIndicatorAt(0, 0, localData.getInt("level", 0));
+  int localCubeLevel = localData.getInt("level", 0);
+  localCube.turnTo(localCubeLevel);
+  drawCubeIndicatorAt(0, 0, localCubeLevel, localCube);
   popMatrix();
 
   // Draw animated sensor gauges for the local player.
@@ -503,7 +485,8 @@ void runMultiplayer() {
     pushMatrix();
     translate(remoteCubeX, remoteCubeY);
     scale(0.5);
-    drawCubeIndicatorAt(0, 0, remoteLevel);
+    remoteCube.turnTo(remoteLevel);
+    drawCubeIndicatorAt(0, 0, remoteLevel, remoteCube);
     popMatrix();
     
     pushMatrix();
@@ -936,18 +919,50 @@ PVector quadraticPoint(PVector p0, PVector p1, PVector p2, float t) {
 }
 
 // ----------------------------------------------------------------------
+// Cube Rotation
+// Turns a cube indicator smoothly so that the face of a level points
+// towards the player. Other level values leave the target unchanged.
+// ----------------------------------------------------------------------
+class CubeRotation {
+  float currentYAngle = 0, targetYAngle = 0;
+  float currentXAngle = 0, targetXAngle = 0;
+
+  void turnTo(int level) {
+    if (level == 1) {            // Front face ("I")
+      targetYAngle = 0;
+      targetXAngle = 0;
+    } else if (level == 2) {     // Right face ("II")
+      targetYAngle = -HALF_PI;
+      targetXAngle = 0;
+    } else if (level == 3) {     // Back face ("III")
+      targetYAngle = PI;
+      targetXAngle = 0;
+    } else if (level == 4) {     // Left face ("IV")
+      targetYAngle = HALF_PI;
+      targetXAngle = 0;
+    } else if (level == 5) {     // Top face ("V")
+      targetYAngle = 0;
+      targetXAngle = -HALF_PI;
+    }
+    currentYAngle = lerp(currentYAngle, targetYAngle, 0.1);
+    currentXAngle = lerp(currentXAngle, targetXAngle, 0.1);
+  }
+}
+
+// ----------------------------------------------------------------------
 // Draw Cube Indicator
 // Draws a 3D cube with Roman numeral faces. The face corresponding to the current
 // level (1-5) is highlighted.
 // ----------------------------------------------------------------------
-void drawCubeIndicatorAt(float posX, float posY, int level) {
+void drawCubeIndicatorAt(float posX, float posY, int level, CubeRotation rotation) {
   pushMatrix();
   // Move to the specified position.
   translate(posX, posY, 0);
-  // Apply current rotation for a smooth effect.
-  rotateY(currentYAngle);
-  rotateX(currentXAngle);
+  // Place the light before rotating, so it always shines from the player's side.
   lights();
+  // Apply current rotation for a smooth effect.
+  rotateY(rotation.currentYAngle);
+  rotateX(rotation.currentXAngle);
   
   float s = 50;
   float half = s / 2;
@@ -1052,6 +1067,7 @@ void drawCubeIndicatorAt(float posX, float posY, int level) {
   popMatrix();
   
   popMatrix();
+  noLights();  // Keep the light from affecting the rest of the screen
 }
 
 // ----------------------------------------------------------------------
